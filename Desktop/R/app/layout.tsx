@@ -1,9 +1,10 @@
 import './globals.css'
 import type { Metadata } from 'next'
-import { Bodoni_Moda, Inter } from 'next/font/google'
+import { Poppins, Inter, Fira_Code } from 'next/font/google'
 
-const display = Bodoni_Moda({ subsets: ['latin'], weight: ['400','600','700'], variable: '--font-display' })
+const heading = Poppins({ subsets: ['latin'], weight: ['600','700','800'], variable: '--font-heading' })
 const body = Inter({ subsets: ['latin'], variable: '--font-body' })
+const code = Fira_Code({ subsets: ['latin'], variable: '--font-code' })
 
 export const metadata: Metadata = {
   title: 'Gemini Vision Demo (Next.js)',
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-  <body className={`${body.variable} ${display.variable}`}>{children}</body>
+  <body className={`${body.variable} ${heading.variable} ${code.variable}`}>{children}</body>
     </html>
   )
 }

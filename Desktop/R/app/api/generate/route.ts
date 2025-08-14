@@ -5,10 +5,11 @@ export const runtime = 'nodejs'
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({} as any))
-  const { imageUrl, prompt, image } = (body || {}) as {
+  const { imageUrl, prompt, image, mode } = (body || {}) as {
     imageUrl?: string
     prompt?: string
     image?: { data: string; mimeType?: string }
+    mode?: 'outfit' | 'hairstyle'
   }
 
   const apiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY
@@ -35,7 +36,38 @@ export async function POST(req: NextRequest) {
       mime = imgRes.headers.get('content-type') || 'image/jpeg'
     }
 
-  const instruction = `You are a professional personal stylist and fashion consultant. The user will provide an image of themselves. Analyze ONLY the outfit worn by the person (clothing, accessories, shoes). If the image does not clearly contain a person wearing an outfit, respond with: "Please provide a clear photo focusing on the outfit." Be polite and encouraging.
+    const tool = mode === 'hairstyle' ? 'hairstyle' : 'outfit'
+
+    const instruction = tool === 'hairstyle'
+  ? `You are a professional hair stylist. The user will provide a face photo. Analyze ONLY the person's hair and face shape. If the image does not clearly contain a person's face and hair, respond with: "Please provide a clear front-facing photo focusing on your hair and face." Be polite and encouraging.
+
+Output your response in Markdown with the following exact sections:
+
+## Hair Rating:
+Give a score out of 10 (example: "8.5/10").
+
+## What Works:
+List 3–5 positive aspects of the current hairstyle — how it suits the face shape, texture, density, movement, and lifestyle.
+
+## Improvements:
+List 2–4 constructive changes (length, layers, fringe/part, volume placement, color tone) with specific suggestions.
+
+## Suggested Styles:
+List 3–5 hairstyle ideas by name with a one-line reason (e.g., "Soft curtain bangs + long layers — adds movement and frames an oval face"). For each item, you may optionally append one or both of the following tokens to help clients discover visuals:
+- [keywords: comma-separated keywords]
+- [img: a representative image URL if you know one; optional]
+
+Format each style on a single line like:
+- Soft bob — chin-length cut that accentuates the jawline [keywords: soft bob, chin length, slight wave]
+- Long layers + face-framing pieces — adds movement without losing length [img: https://example.com/soft-layers.jpg]
+
+Tone guidelines:
+- Always be polite and encouraging.
+- If the hairstyle is already excellent, praise it sincerely and explain why no changes are needed.
+- Avoid insulting language; frame suggestions as opportunities for enhancement.
+
+Do not include any additional commentary outside of the requested sections.`
+  : `You are a professional personal stylist and fashion consultant. The user will provide an image of themselves. Analyze ONLY the outfit worn by the person (clothing, accessories, shoes). If the image does not clearly contain a person wearing an outfit, respond with: "Please provide a clear photo focusing on the outfit." Be polite and encouraging.
 
 Output your response in Markdown with the following exact sections:
 
